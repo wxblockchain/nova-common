@@ -2,6 +2,7 @@ package resp
 
 import "github.com/china-wanxiang-blockchain/nova-common/model/req"
 
+// PageResp 分页响应参数
 type PageResp struct {
 	Size    int32    `json:"size" form:"size" binding:"default=10"`      // 每页条数 默认10条
 	Current int32    `json:"current" form:"current" binding:"default=1"` // 当前页, 默认1
@@ -12,6 +13,13 @@ type PageResp struct {
 }
 
 // FromReqAndData request转换成response
+// 用于在需要分页返回数据时，将请求参数和总数转换成响应参数
+// 参数
+//   req *req.PageReq - 分页请求参数
+//   total int64 - 总数
+//   data any - 列表数据
+// 返回
+//   *PageResp - 分页响应参数
 func FromReqAndData(req *req.PageReq, total int64, data any) *PageResp {
 	current := req.Current
 	if current <= 0 {
