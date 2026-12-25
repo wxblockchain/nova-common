@@ -3,5 +3,5 @@
 Common Go types, logging interfaces and utilities.
 
 ```sh
-go get github.com/china-wanxiang-blockchain/nova-common@v0.1.0
+go get github.com/china-wanxiang-blockchain/nova-common@v0.2.0
 ```
