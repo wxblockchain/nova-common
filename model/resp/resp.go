@@ -3,7 +3,7 @@ package resp
 import (
 	"net/http"
 
-	"github.com/china-wanxiang-blockchain/nova-common/errcode"
+	"github.com/wxblockchain/nova-common/errcode"
 	"github.com/gin-gonic/gin"
 )
 

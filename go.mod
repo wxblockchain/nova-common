@@ -1,4 +1,4 @@
-module github.com/china-wanxiang-blockchain/nova-common
+module github.com/wxblockchain/nova-common
 
 go 1.24.5
 

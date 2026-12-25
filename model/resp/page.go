@@ -1,6 +1,6 @@
 package resp
 
-import "github.com/china-wanxiang-blockchain/nova-common/model/req"
+import "github.com/wxblockchain/nova-common/model/req"
 
 // PageResp 分页响应参数
 type PageResp struct {
