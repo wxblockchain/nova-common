@@ -4,60 +4,42 @@ import "context"
 
 type Fields map[string]interface{}
 
+type Field struct {
+	Key   string
+	Value any
+}
+
+// Logger 日志接口。
+// Fatal 方法会调用 os.Exit(1)，Panic 方法会触发 panic，使用时请注意。
 type Logger interface {
+	Trace(msg string, fields ...Field)
+	Debug(msg string, fields ...Field)
+	Info(msg string, fields ...Field)
+	Warn(msg string, fields ...Field)
+	Error(msg string, fields ...Field)
+	// Fatal 打印日志后调用 os.Exit(1)。
+	Fatal(msg string, fields ...Field)
+	// Panic 打印日志后触发 panic。
+	Panic(msg string, fields ...Field)
+
+	Tracef(format string, args ...any)
+	Debugf(format string, args ...any)
+	Infof(format string, args ...any)
+	Warnf(format string, args ...any)
+	Errorf(format string, args ...any)
+	// Fatalf 打印日志后调用 os.Exit(1)。
+	Fatalf(format string, args ...any)
+	// Panicf 打印日志后触发 panic。
+	Panicf(format string, args ...any)
+
+	WithFields(fields ...Field) Logger
+	// WithError 返回一个附加了 error 字段的新 Logger 实例。
+	WithError(err error) Logger
+	// WithContext 返回一个新的 Logger 实例。
+	// 当前实现不会自动从 context 中提取字段，仅将 context 传递给底层日志框架。
+	// 如需从 context 传递字段，请使用 WithFields 显式添加。
 	WithContext(ctx context.Context) Logger
 
-	WithField(key string, value interface{}) Logger
-
-	WithFields(fields map[string]interface{}) Logger
-
-	WithError(err error) Logger
-
-	Debugf(format string, args ...interface{})
-
-	Infof(format string, args ...interface{})
-
-	Printf(format string, args ...interface{})
-
-	Warnf(format string, args ...interface{})
-
-	Warningf(format string, args ...interface{})
-
-	Errorf(format string, args ...interface{})
-
-	Fatalf(format string, args ...interface{})
-
-	Panicf(format string, args ...interface{})
-
-	Debug(args ...interface{})
-
-	Info(args ...interface{})
-
-	Print(args ...interface{})
-
-	Warn(args ...interface{})
-
-	Warning(args ...interface{})
-
-	Error(args ...interface{})
-
-	Fatal(args ...interface{})
-
-	Panic(args ...interface{})
-
-	Debugln(args ...interface{})
-
-	Infoln(args ...interface{})
-
-	Println(args ...interface{})
-
-	Warnln(args ...interface{})
-
-	Warningln(args ...interface{})
-
-	Errorln(args ...interface{})
-
-	Fatalln(args ...interface{})
-
-	Panicln(args ...interface{})
+	Sync() error
+	Close() error
 }

@@ -2,10 +2,7 @@ module github.com/china-wanxiang-blockchain/nova-common
 
 go 1.24.5
 
-require (
-	github.com/gin-gonic/gin v1.11.0
-	github.com/sirupsen/logrus v1.9.4
-)
+require github.com/gin-gonic/gin v1.11.0
 
 require (
 	github.com/bytedance/sonic v1.14.0 // indirect
