@@ -1,9 +1,10 @@
 package resp
 
 import (
+	"net/http"
+
 	"github.com/china-wanxiang-blockchain/nova-common/errcode"
 	"github.com/gin-gonic/gin"
-	"net/http"
 )
 
 // Success 请求成功
@@ -42,5 +43,18 @@ func Unauthorized(c *gin.Context, err error) {
 	c.JSON(http.StatusOK, BaseResp{
 		Code: errcode.Unauthorized.Code,
 		Msg:  err.Error(),
+	})
+}
+
+// FailWithData 请求失败并携带数据
+// 参数
+//   c - rest上下文
+//   err - 业务错误
+//   data - 业务数据
+func FailWithData(c *gin.Context, err *errcode.BizErr, data interface{}) {
+	c.JSON(http.StatusOK, BaseResp{
+		Code: err.Code,
+		Msg:  err.Msg,
+		Data: data,
 	})
 }

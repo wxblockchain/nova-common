@@ -3,6 +3,10 @@ package logger
 import (
 	"context"
 	"github.com/sirupsen/logrus"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -13,19 +17,36 @@ type logrusLogger struct {
 var once sync.Once
 var ll *logrus.Logger
 
+// NewLogrus 创建一个logrus logger
+// level: 日志级别
+// reportCaller: 是否打印代码行
+// disableHTMLEscape: 是否禁用HTML转义
 func NewLogrus(level string, reportCaller, disableHTMLEscape bool) Logger {
 	once.Do(func() {
 		ll = logrus.New()
 		var formatter logrus.Formatter = &logrus.JSONFormatter{
 			TimestampFormat:   "2006-01-02 15:04:05",
 			DisableHTMLEscape: disableHTMLEscape,
+			CallerPrettyfier: func(f *runtime.Frame) (string, string) {
+				function := f.Function
+				skip := 7
+				if strings.HasSuffix(function, "f") {
+					skip = 8
+				}
+				if pc, file, line, ok := runtime.Caller(skip); ok {
+					if fn := runtime.FuncForPC(pc); fn != nil {
+						return fn.Name(),
+							filepath.Base(file) + ":" + strconv.Itoa(line)
+					}
+				}
+				return f.Function, filepath.Base(f.File) + ":" + strconv.Itoa(f.Line)
+			},
 		}
 
 		ll.SetFormatter(formatter)
 
 		//打印代码行
 		ll.SetReportCaller(reportCaller)
-
 		lvl, _ := logrus.ParseLevel(level)
 
 		ll.SetLevel(lvl)
@@ -43,20 +64,23 @@ func (l *logrusLogger) WithContext(ctx context.Context) Logger {
 }
 
 func (l *logrusLogger) WithField(key string, value interface{}) Logger {
+	entry := l.entry.WithField(key, value)
 	return &logrusLogger{
-		entry: l.entry.WithField(key, value),
+		entry: entry,
 	}
 }
 
 func (l *logrusLogger) WithFields(fields map[string]interface{}) Logger {
+	entry := l.entry.WithFields(fields)
 	return &logrusLogger{
-		entry: l.entry.WithFields(fields),
+		entry: entry,
 	}
 }
 
 func (l *logrusLogger) WithError(err error) Logger {
+	entry := l.entry.WithError(err)
 	return &logrusLogger{
-		entry: l.entry.WithError(err),
+		entry: entry,
 	}
 }
 
